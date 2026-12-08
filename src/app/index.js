@@ -1,34 +1,43 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import KartuProduk from "@/components/KartuProduk";
+import { WARNA } from "@/constants/warna";
+import { DAFTAR_PRODUK } from "@/data/produk";
 
 export default function Beranda() {
   return (
-    <View style={styles.layar}>
-      <Text style={styles.judul}>
-        Selamat datang di Etalase!
-      </Text>
+    <ScrollView style={styles.layar} contentContainerStyle={styles.isi}>
+      <Text style={styles.sapaan}>Halo, selamat datang 👋</Text>
+      <Text style={styles.judul}>Temukan produk favoritmu</Text>
 
-      <Text style={styles.keterangan}>
-        Jika tulisan ini muncul di HP Anda,
-        persiapan praktikum berhasil.
-      </Text>
-    </View>
+      <View style={styles.grid}>
+        {DAFTAR_PRODUK.map((produk) => (
+          <KartuProduk key={produk.id} produk={produk} />
+        ))}
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   layar: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
+  },
+  isi: {
+    padding: 16,
+  },
+  sapaan: {
+    fontSize: 14,
+    color: WARNA.teksRedup,
   },
   judul: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 8,
+    fontSize: 22,
+    fontWeight: "bold",
+    color: WARNA.teks,
+    marginTop: 4,
   },
-  keterangan: {
-    fontSize: 16,
-    textAlign: 'center',
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
   },
 });
