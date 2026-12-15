@@ -1,8 +1,8 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { WARNA } from "@/constants/warna";
 
-export default function KartuProduk({ produk }) {
+export default function KartuProduk({ produk, favorit, onTekanFavorit }) {
   return (
     <View style={styles.kartu}>
       <View style={styles.wadahGambar}>
@@ -11,16 +11,30 @@ export default function KartuProduk({ produk }) {
           style={styles.gambar}
           resizeMode="contain"
         />
+        <Pressable
+          style={styles.tombolFavorit}
+          onPress={onTekanFavorit}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={favorit ? `Hapus ${produk.title} dari favorit` : `Tambahkan ${produk.title} ke favorit`}
+        >
+          <Ionicons
+            name={favorit ? "heart" : "heart-outline"}
+            size={20}
+            color={favorit ? WARNA.favorit : WARNA.teksRedup}
+          />
+        </Pressable>
       </View>
+
       <View style={styles.info}>
         <Text style={styles.kategori} numberOfLines={1}>
-          {produk.category.split('-').join(' ')}
+          {produk.category.split("-").join(" ")}
         </Text>
         <Text style={styles.nama} numberOfLines={2}>
           {produk.title}
         </Text>
         <View style={styles.baris}>
-          <Text style={styles.harga}>${produk.price}</Text>
+          <Text style={styles.harga}>${produk.price.toFixed(2)}</Text>
           <View style={styles.rating}>
             <Ionicons name="star" size={14} color={WARNA.bintang} />
             <Text style={styles.teksRating}>{produk.rating.toFixed(1)}</Text>
@@ -48,6 +62,18 @@ const styles = StyleSheet.create({
   gambar: {
     width: "100%",
     aspectRatio: 1,
+  },
+  tombolFavorit: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: WARNA.kartu,
+    alignItems: "center",
+    justifyContent: "center",
+    boxShadow: "0px 1px 4px rgba(0, 0, 0, 0.12)",
   },
   info: {
     padding: 12,
