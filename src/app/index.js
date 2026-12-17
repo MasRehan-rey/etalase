@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -8,13 +8,20 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import BannerPromo from "@/components/BannerPromo";
 import KartuProduk from "@/components/KartuProduk";
+import { LayarError, LayarMemuat } from "@/components/LayarStatus";
 import { WARNA } from "@/constants/warna";
-import { DAFTAR_PRODUK } from "@/data/produk";
+import { ambilDaftarProduk } from "@/lib/api";
 
 export default function Beranda() {
+  const router = useRouter();
+  const [daftarProduk, setDaftarProduk] = useState([]);
+  const [memuat, setMemuat] = useState(true);
+  const [pesanError, setPesanError] = useState("");
+  const [menyegarkan, setMenyegarkan] = useState(false);
   // State penanda/favorit disimpan di Beranda sebagai array ID produk.
   const [favorit, setFavorit] = useState([]);
   const [kataKunci, setKataKunci] = useState("");
@@ -22,9 +29,39 @@ export default function Beranda() {
   const [urutTermurah, setUrutTermurah] = useState(false);
 
   const daftarKategori = useMemo(
-    () => ["semua", ...new Set(DAFTAR_PRODUK.map((produk) => produk.category))],
-    []
+    () => ["semua", ...new Set(daftarProduk.map((produk) => produk.category))],
+    [daftarProduk]
   );
+
+  async function muatProduk() {
+    setMemuat(true);
+    setPesanError("");
+    try {
+      const data = await ambilDaftarProduk();
+      setDaftarProduk(data);
+    } catch (error) {
+      setPesanError(error.message || "Terjadi kesalahan saat memuat data");
+    } finally {
+      setMemuat(false);
+    }
+  }
+
+  async function segarkan() {
+    setMenyegarkan(true);
+    try {
+      const data = await ambilDaftarProduk();
+      setDaftarProduk(data);
+      setPesanError("");
+    } catch (error) {
+      setPesanError(error.message || "Terjadi kesalahan saat memuat data");
+    } finally {
+      setMenyegarkan(false);
+    }
+  }
+
+  useEffect(() => {
+    muatProduk();
+  }, []);
 
   function ubahFavorit(id) {
     setFavorit((favoritSaatIni) =>
@@ -36,7 +73,7 @@ export default function Beranda() {
 
   const produkTampil = useMemo(() => {
     const kata = kataKunci.trim().toLowerCase();
-    const hasilFilter = DAFTAR_PRODUK.filter((produk) => {
+    const hasilFilter = daftarProduk.filter((produk) => {
       const cocokNama = produk.title.toLowerCase().includes(kata);
       const cocokKategori =
         kategoriAktif === "semua" || produk.category === kategoriAktif;
@@ -46,7 +83,15 @@ export default function Beranda() {
     return urutTermurah
       ? [...hasilFilter].sort((a, b) => a.price - b.price)
       : hasilFilter;
-  }, [kataKunci, kategoriAktif, urutTermurah]);
+  }, [daftarProduk, kataKunci, kategoriAktif, urutTermurah]);
+
+  if (memuat) {
+    return <LayarMemuat />;
+  }
+
+  if (pesanError) {
+    return <LayarError pesan={pesanError} onCobaLagi={muatProduk} />;
+  }
 
   return (
     <View style={styles.layar}>
@@ -138,10 +183,13 @@ export default function Beranda() {
         columnWrapperStyle={styles.barisKolom}
         contentContainerStyle={styles.isiDaftar}
         showsVerticalScrollIndicator={false}
+        refreshing={menyegarkan}
+        onRefresh={segarkan}
         renderItem={({ item }) => (
           <KartuProduk
             produk={item}
             favorit={favorit.includes(item.id)}
+            onTekan={() => router.push(`/produk/${item.id}`)}
             onTekanFavorit={() => ubahFavorit(item.id)}
           />
         )}
